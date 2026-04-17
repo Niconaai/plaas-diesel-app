@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Hills Diesel">
+  <rect width="512" height="512" rx="96" fill="#14532d"/>
+  <path d="M132 128h132c68 0 124 56 124 124s-56 124-124 124H132z" fill="#ffffff"/>
+  <rect x="168" y="172" width="72" height="168" rx="12" fill="#14532d"/>
+  <circle cx="328" cy="332" r="36" fill="#14532d"/>
+  <path d="M328 280c17.7 0 32 14.3 32 32 0 10.4-5 19.6-12.7 25.4L328 396l-19.3-58.6C301 331.6 296 322.4 296 312c0-17.7 14.3-32 32-32z" fill="#ffffff"/>
+</svg>

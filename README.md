@@ -1,36 +1,73 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Hills Diesel App (MVP)
 
-## Getting Started
+Next.js 16 App Router implementasie vir plaas-diesel bestuur met:
 
-First, run the development server:
+- Vanlyn data-invoer (IndexedDB)
+- PWA installasie + service worker
+- Rol-gebaseerde toegang (operateur vs bestuurder)
+- Tenk rekonsiliasie (tekort/oorskot)
+- PDF verslaggenerering (SARS/boekhouding)
+
+## Vinnige Begin
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Vir plaaslike PWA toetsing met HTTPS:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npx next dev --experimental-https
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Open: http://localhost:3000
 
-## Learn More
+## Omgewing Veranderlikes
 
-To learn more about Next.js, take a look at the following resources:
+Skep `.env.local` met:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+LOCAL_ADMIN_PIN=1234
+LOCAL_ADMIN_NAME=Plaas Bestuurder
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+By eerste run word `data/plaas-diesel.db` outomaties geskep en 'n bestuurder-gebruiker ingevoeg met hierdie PIN.
 
-## Deploy on Vercel
+## Databasis
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Die toepassing gebruik nou 'n plaaslike SQLite databasis in:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `data/plaas-diesel.db`
+
+Die historiese PostgreSQL/Supabase skema is steeds beskikbaar in:
+
+- `supabase/schema.sql`
+
+Dit bevat:
+
+- Kern tabelle: voertuie, take, transaksies, hoof_tenk_besendings, hoof_tenk_lesings
+- Profiele + rolle (`operator`, `manager`)
+- RLS policies vir RBAC
+- Monotoniese lesing trigger om foutiewe laer lesings te blok
+
+## Wat is reeds geïmplementeer
+
+- **Pomp-operateur vloei**: vinnige invoer met groot knoppie en lesing-validasie
+- **Vanlyn modus**: transaksies word lokaal gestoor en later gesinkroniseer
+- **Bestuurder dashboard**: tenk-verbruik teenoor logboek totaal + tekort/oorskot
+- **Ontvangs skerm**: besendings en pomp begin/eindlesing
+- **Verslae**: PDF “Totaal per Maand” + voertuig opsomming
+
+## Belangrike Lêers
+
+- `app/page.tsx` – hoof UX vir operateur en bestuurder
+- `app/api/sync/route.ts` – sync endpoint vir pending transaksies
+- `lib/offline-db.ts` – IndexedDB vanlyn stoorlaag
+- `lib/calculations.ts` – decimal-veilige berekenings
+- `components/monthly-report-pdf.tsx` – PDF generering
+- `app/manifest.ts`, `public/sw.js` – PWA opstelling
+
+## Belangrik
+
+Alle besigheidsdata (voertuie, take, transaksies, besendings, tenklesings, gebruikers/PINs) word nou plaaslik uit SQLite gelaai en teruggeskryf.
